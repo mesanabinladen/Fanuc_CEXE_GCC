@@ -319,7 +319,7 @@ $(TASK5LEN) : .\STEP1\STEP1_5.MAP
 
 .\STEP1\STEP1_6.MAP : $(TASK6) $(RAMOBJ) $(STEP1LNK)
         $(TOOL)\SELECTXT .\STEP1\STEP1_6.LNK $(STEP1LNK) 6
-        @echo LINKING STEP 1_5...
+        @echo LINKING STEP 1_6...
         $(LINK) -T .\STEP1\STEP1_6.LNK -o .\STEP1\STEP1_6.ELF $(TASK6) $(RAMOBJ) $(FCLIB)\tsk6_lib.o $(FCLIB)\cexe_lib.o $(FCLIB)\jump_tbl.o -Map .\STEP1\STEP1_6.MAP
 
 $(TASK6LEN) : .\STEP1\STEP1_6.MAP
