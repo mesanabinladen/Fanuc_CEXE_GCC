@@ -79,11 +79,42 @@ SECTIONS
 #[]
 	.romheada3 : {} > cex_heada3
 
-    .text : {} > cex_task
-    .data : {} > cex_task
-    .sdata : {} > cex_task
-    .bss : {} > cex_task
-    .sbss : {} > cex_task
+    .text : {
+        *(.text)
+        *(.text.*)
+        . = ALIGN(4);
+    } > cex_task
+
+    .rodata : {
+        *(.rodata)
+        *(.rodata.*)
+        . = ALIGN(4);
+    } > cex_task
+
+    .data : {
+        *(.data)
+        *(.data.*)
+        . = ALIGN(4);
+    } > cex_task
+
+    .sdata : {
+        *(.sdata)
+        *(.sdata.*)
+        . = ALIGN(4);
+    } > cex_task
+
+    .bss : {
+        *(.bss)
+        *(.bss.*)
+        . = ALIGN(4);
+    } > cex_task
+
+    .sbss : {
+        *(.sbss)
+        *(.sbss.*)
+        . = ALIGN(4);
+    } > cex_task
+
     .cexe_code : {} > cex_task
     .cexe_data : {} > cex_task
     .cex_end : {

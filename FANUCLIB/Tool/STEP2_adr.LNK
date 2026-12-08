@@ -87,6 +87,27 @@ SECTIONS
 	.romheada3 : {} > cex_heada3
 
     .text : {
+        *(.text)
+        *(.text.*)
+        . = ALIGN(4);
+#[1]
+	} > cex_task1
+#[2]
+	} > cex_task2
+#[3]
+	} > cex_task3
+#[4]
+	} > cex_task4
+#[5]
+	} > cex_task5
+#[6]
+	} > cex_task6
+#[]
+
+    .rodata : {
+        *(.rodata)
+        *(.rodata.*)
+        . = ALIGN(4);
 #[1]
 	} > cex_task1
 #[2]
@@ -102,6 +123,9 @@ SECTIONS
 #[]
 
    .data : {
+        *(.data)
+        *(.data.*)
+        . = ALIGN(4);
 #[1]
 	} > cex_task1
 #[2]
@@ -117,6 +141,9 @@ SECTIONS
 #[]
 
     .sdata : {
+        *(.sdata)
+        *(.sdata.*)
+        . = ALIGN(4);
 #[1]
 	} > cex_task1
 #[2]
@@ -132,6 +159,9 @@ SECTIONS
 #[]
 
     .bss : {
+        *(.bss)
+        *(.bss.*)
+        . = ALIGN(4);
 #[1]
 	} > cex_task1
 #[2]
@@ -147,6 +177,9 @@ SECTIONS
 #[]
 
     .sbss : {
+        *(.sbss)
+        *(.sbss.*)
+        . = ALIGN(4);
 #[1]
 	} > cex_task1
 #[2]
