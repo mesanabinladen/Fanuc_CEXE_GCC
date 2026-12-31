@@ -25,6 +25,8 @@ if not exist "%BASE_ELF%" set BASE_ELF=..\task6.elf
 
 set PAD_ADDR=0x50100000
 set BIN_OFF=30
+if exist ..\STEP3\SIZE_ERR.FLG set F_SIZE=2_0M
+
 if "%F_SIZE%"=="0_5M" (set PAD_ADDR=0x50080000 & set BIN_OFF=20)
 if "%F_SIZE%"=="1_0M" (set PAD_ADDR=0x50100000 & set BIN_OFF=30)
 if "%F_SIZE%"=="2_0M" (set PAD_ADDR=0x50200000 & set BIN_OFF=40)
@@ -47,7 +49,7 @@ if "%F_SIZE%"=="F_0M" (set PAD_ADDR=0x50F00000 & set BIN_OFF=140)
 if "%F_SIZE%"=="16MB" (set PAD_ADDR=0x51000000 & set BIN_OFF=150)
 if "%F_SIZE%"=="AUTO" (set PAD_ADDR=0x5FROM_END & set BIN_OFF=FROM_NAME)
 
-%OBJCOPY% -O binary --gap-fill=0xFF --pad-to=%PAD_ADDR% --only-section=.romheada1 %BASE_ELF% cexe.bn1
+%OBJCOPY% -O binary --gap-fill=0xff --pad-to=%PAD_ADDR% --only-section=.romheada1 %BASE_ELF% cexe.bn1
 %BMG% cexe.bn1 100 ..\%TOOLPATH%\bindata.dat %BIN_OFF% c
 
 %BMG% cexe.bn1 160 ..\%TOOLPATH%\bindata.dat 0 14
@@ -57,32 +59,32 @@ copy /b ..\%TOOLPATH%\rom_head.bin cexe.bn2 > NUL
 call merge_sys.bat
 
 #[1]
-%OBJCOPY% -O binary --gap-fill=0xFF --only-section=.text --only-section=.rodata --only-section=.data --only-section=.sdata --only-section=.cexe_code ..\task1.elf task1.bn1
+%OBJCOPY% -O binary --gap-fill=0xff --only-section=.text --only-section=.rodata --only-section=.data --only-section=.sdata --only-section=.cexe_code ..\task1.elf task1.bn1
 %BMG% cexe.bn1 TASK1_TOP task1.bn1 0 TASK1_LEN
 %GAWK% -f ..\%TOOLPATH%\MAKE_ADR.AWK TASK1_TOP > adr1.bn1
 %BMG% cexe.bn1 160 adr1.bn1 0 4
 #[2]
-%OBJCOPY% -O binary --gap-fill=0xFF --only-section=.text --only-section=.rodata --only-section=.data --only-section=.sdata --only-section=.cexe_code ..\task2.elf task2.bn1
+%OBJCOPY% -O binary --gap-fill=0xff --only-section=.text --only-section=.rodata --only-section=.data --only-section=.sdata --only-section=.cexe_code ..\task2.elf task2.bn1
 %BMG% cexe.bn1 TASK2_TOP task2.bn1 0 TASK2_LEN
 %GAWK% -f ..\%TOOLPATH%\MAKE_ADR.AWK TASK2_TOP > adr2.bn1
 %BMG% cexe.bn1 164 adr2.bn1 0 4
 #[3]
-%OBJCOPY% -O binary --gap-fill=0xFF --only-section=.text --only-section=.rodata --only-section=.data --only-section=.sdata --only-section=.cexe_code ..\task3.elf task3.bn1
+%OBJCOPY% -O binary --gap-fill=0xff --only-section=.text --only-section=.rodata --only-section=.data --only-section=.sdata --only-section=.cexe_code ..\task3.elf task3.bn1
 %BMG% cexe.bn1 TASK3_TOP task3.bn1 0 TASK3_LEN
 %GAWK% -f ..\%TOOLPATH%\MAKE_ADR.AWK TASK3_TOP > adr3.bn1
 %BMG% cexe.bn1 168 adr3.bn1 0 4
 #[4]
-%OBJCOPY% -O binary --gap-fill=0xFF --only-section=.text --only-section=.rodata --only-section=.data --only-section=.sdata --only-section=.cexe_code ..\task4.elf task4.bn1
+%OBJCOPY% -O binary --gap-fill=0xff --only-section=.text --only-section=.rodata --only-section=.data --only-section=.sdata --only-section=.cexe_code ..\task4.elf task4.bn1
 %BMG% cexe.bn1 TASK4_TOP task4.bn1 0 TASK4_LEN
 %GAWK% -f ..\%TOOLPATH%\MAKE_ADR.AWK TASK4_TOP > adr4.bn1
 %BMG% cexe.bn1 16c adr4.bn1 0 4
 #[5]
-%OBJCOPY% -O binary --gap-fill=0xFF --only-section=.text --only-section=.rodata --only-section=.data --only-section=.sdata --only-section=.cexe_code ..\task5.elf task5.bn1
+%OBJCOPY% -O binary --gap-fill=0xff --only-section=.text --only-section=.rodata --only-section=.data --only-section=.sdata --only-section=.cexe_code ..\task5.elf task5.bn1
 %BMG% cexe.bn1 TASK5_TOP task5.bn1 0 TASK5_LEN
 %GAWK% -f ..\%TOOLPATH%\MAKE_ADR.AWK TASK5_TOP > adr5.bn1
 %BMG% cexe.bn1 170 adr5.bn1 0 4
 #[6]
-%OBJCOPY% -O binary --gap-fill=0xFF --only-section=.text --only-section=.rodata --only-section=.data --only-section=.sdata --only-section=.cexe_code ..\task6.elf task6.bn1
+%OBJCOPY% -O binary --gap-fill=0xff --only-section=.text --only-section=.rodata --only-section=.data --only-section=.sdata --only-section=.cexe_code ..\task6.elf task6.bn1
 %BMG% cexe.bn1 TASK6_TOP task6.bn1 0 TASK6_LEN
 %GAWK% -f ..\%TOOLPATH%\MAKE_ADR.AWK TASK6_TOP > adr6.bn1
 %BMG% cexe.bn1 174 adr6.bn1 0 4
@@ -148,3 +150,11 @@ REM Executed without NUL redirection
 
 %CRC% -i%BIN_PATH%\cexec.apl -o%BIN_PATH%\cexec.crc > NUL
 copy %BIN_PATH%\cexec.crc %NEWMEMFILE% > NUL
+
+if exist .\STEP3\SIZE_ERR.FLG (
+    if exist cexe_error.mem del cexe_error.mem > NUL
+    move /y %NEWMEMFILE% cexe_error.mem > NUL
+    echo [WARNING] F-ROM size exceeded! Generated cexe_error.mem for inspection.
+)
+
+exit /b 0

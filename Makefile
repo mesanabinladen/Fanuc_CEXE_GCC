@@ -4,12 +4,12 @@
 # Task definition block. Modify here for your application.
 #------------------------------------------------------------------------------
 
-TASK1 = tsk1main.o # List the names of the object files making up the main task.
-TASK2 = tsk2main.o # List the names of the object files making up the communication task.
-TASK3 = tsk3main.o # List the names of the object files making up the alarm task.
-TASK4 = tsk4main.o # List the names of the object files making up the window task.
-TASK5 = tsk5main.o # List the names of the object files making up the High-Level task.
-TASK6 = tsk6main.o # List the names of the object files making up the Middle-Level task.
+TASK1 = $(T1_EXTRA) # List the names of the object files making up the main task.
+TASK2 = $(T2_EXTRA) # List the names of the object files making up the communication task.
+TASK3 = $(T3_EXTRA) # List the names of the object files making up the alarm task.
+TASK4 = $(T4_EXTRA) # List the names of the object files making up the window task.
+TASK5 = $(T5_EXTRA) # List the names of the object files making up the High-Level task.
+TASK6 = $(T6_EXTRA) # List the names of the object files making up the Middle-Level task.
 
 #------------------------------------------------------------------------------
 # MEM setting definition block.
@@ -144,11 +144,12 @@ PANEL_TARGET = FPNL_DEFAULT
 DEST    = -D $(FANUC_TARGET) -D $(PANEL_TARGET) 
 FLAGS1  = -D PMCMEMD 
 FLAGS2  = -D DISPLAY -D F22_TYPE5 -D LOCAL_DATA_AREA_STATIC_ONLY
+FLAGS_SRC  = -I. -Itask1_src -Itask2_src -Itask3_src -Itask4_src -Itask5_src -Itask6_src
 
 !IF "$(PMCMEM_D)" == "ON"
-CC = powerpc-eabi-gcc -mcpu=603e -Wall -nostdlib -O2 -I $(FCINC) $(DEST) $(FLAGS1) -c 
+CC = powerpc-eabi-gcc -mcpu=603e -Wall -nostdlib -O2 -I $(FCINC) $(DEST) $(FLAGS1) $(FLAGS_SRC) -c 
 !ELSE
-CC = powerpc-eabi-gcc -mcpu=603e -Wall -nostdlib -O2 -I $(FCINC) $(DEST) $(FLAGS2) -c 
+CC = powerpc-eabi-gcc -mcpu=603e -Wall -nostdlib -O2 -I $(FCINC) $(DEST) $(FLAGS2) $(FLAGS_SRC) -c 
 !ENDIF
 
 LINK = powerpc-eabi-ld -m elf32ppc #--no-gc-sections
@@ -238,6 +239,23 @@ FOLDER = .\map .\step1 .\step2 .\step3
 .c.o :
         $(CC) $*.c -o $*.o 
 
+{task1_src}.c{task1_src}.o :
+	$(CC) $< -o $@
+
+{task2_src}.c{task2_src}.o :
+	$(CC) $< -o $@
+
+{task3_src}.c{task3_src}.o :
+	$(CC) $< -o $@
+
+{task4_src}.c{task4_src}.o :
+	$(CC) $< -o $@
+
+{task5_src}.c{task5_src}.o :
+	$(CC) $< -o $@
+
+{task6_src}.c{task6_src}.o :
+	$(CC) $< -o $@
 #------------------------------------------------------------------------------
 
 CEXEC.MEM : $(FOLDER) $(TASKALL)
@@ -394,13 +412,6 @@ TASK6.ELF : $(TASKALEN)
 
 dramver.o  : dramver.c
 sramver.o  : sramver.c
-
-tsk1main.o : tsk1main.c # Describe the dependency of main task files.
-tsk2main.o : tsk2main.c # Describe the dependency of communication task files.
-tsk3main.o : tsk3main.c # Describe the dependency of alarm task files.
-tsk4main.o : tsk4main.c # Describe the dependency of window task files.
-tsk5main.o : tsk5main.c # Describe the dependency of High-Level task files.
-tsk6main.o : tsk6main.c # Describe the dependency of Middle-Level task files.
 
 #------------------------------------------------------------------------------
 # End of .O and .C dependency block.
