@@ -1,7 +1,8 @@
-
 rem
 rem check application size
 rem
+
+if exist .\STEP3\SIZE_ERR.FLG del .\STEP3\SIZE_ERR.FLG
 
 set CHK_TOOL=%TOOLPATH%\sizecheck
 
@@ -35,4 +36,8 @@ if "%F_SIZE%"=="16MB" set F_SIZE_NUM=1000000
 if "%F_SIZE%"=="AUTO" set F_SIZE_NUM=%AUT_SIZ%
 
 %CHK_TOOL% %F_SIZE_NUM% DRAM_END
+if not "%errorlevel%"=="0" (
+    echo SIZE_ERROR > .\STEP3\SIZE_ERR.FLG
+    exit /b 0
+)
 

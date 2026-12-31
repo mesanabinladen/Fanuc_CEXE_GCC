@@ -18,74 +18,127 @@ MEMORY
 
 SECTIONS
 {
-
     .ver_bss : {
-        Version.O(.bss)
+        KEEP(Version.O(.bss))
+        KEEP(Version.O(.bss.*))
     } > cex_ver
 
     .ver_data : {
-        Version.O(.data)
+        KEEP(Version.O(.data))
+        KEEP(Version.O(.data.*))
     } > cex_ver
 
     .sram_bss : {
-        SRAMVER.o(.bss)
+        KEEP(SRAMVER.o(.bss))
+        KEEP(SRAMVER.o(.bss.*))
     } > cex_sram
 
     .sram_data : {
-        SRAMVER.o(.data)
+        KEEP(SRAMVER.o(.data))
+        KEEP(SRAMVER.o(.data.*))
     } > cex_sram
 
     .sram_end : {
-        /* Sezione vuota per segnare la fine della SRAM */
+        KEEP(*(.sram_end))
     } > cex_sram
 
     .dram_bss : {
-        DRAMVER.o(.bss)
+        KEEP(DRAMVER.o(.bss))
+        KEEP(DRAMVER.o(.bss.*))
     } > cex_dram
 
     .dram_data : {
-        DRAMVER.o(.data)
+        KEEP(DRAMVER.o(.data))
+        KEEP(DRAMVER.o(.data.*))
     } > cex_dram
 
     .dram_end : {
-        /* Sezione vuota per segnare la fine della DRAM */
+        KEEP(*(.dram_end))
     } > cex_dram
 
     .romfoot : {
-        /* Sezione vuota per segnare la fine della ROM */
+        KEEP(*(.romfoot))
     } > cex_dram
 
-    .cexe_env : {} > cex_common
-    .cexe_env1 : {
-        .\FANUCLIB\Lib\cexe_lib.o(.bss) 
+    .cexe_env : {
+        KEEP(*(.cexe_env))
     } > cex_common
-    .jmp_table : {} > cex_common
-    .comm_end : {} > cex_common
 
-    .romheada1 : {} > cex_heada1
-    .romheada2 : {} > cex_heada2
+    .cexe_env1 : {
+        KEEP(.\FANUCLIB\Lib\cexe_lib.o(.bss))
+        KEEP(.\FANUCLIB\Lib\cexe_lib.o(.bss.*))
+    } > cex_common
+
+    .jmp_table : {
+        KEEP(*(.jmp_table))
+    } > cex_common
+
+    .comm_end : {
+        KEEP(*(.comm_end))
+    } > cex_common
+
+    .romheada1 : { 
+        KEEP(*(.romheada1)) 
+    } > cex_heada1
+
+    .romheada2 : { 
+        KEEP(*(.romheada2)) 
+    } > cex_heada2
+    
 #[1]
-	.romhead1 : {} > cex_headb1
+	.romhead1 : { KEEP(*(.romhead1)) } > cex_headb1
 #[2]
-	.romhead2 : {} > cex_headb2
+	.romhead2 : { KEEP(*(.romhead2)) } > cex_headb2
 #[3]
-	.romhead3 : {} > cex_headb3
+	.romhead3 : { KEEP(*(.romhead3)) } > cex_headb3
 #[4]
-	.romhead4 : {} > cex_headb4
+	.romhead4 : { KEEP(*(.romhead4)) } > cex_headb4
 #[5]
-	.romhead5 : {} > cex_headb5
+	.romhead5 : { KEEP(*(.romhead5)) } > cex_headb5
 #[6]
-	.romhead6 : {} > cex_headb6
+	.romhead6 : { KEEP(*(.romhead6)) } > cex_headb6
 #[]
-	.romheada3 : {} > cex_heada3
+	.romheada3 : { KEEP(*(.romheada3)) } > cex_heada3
 
-    .text : {} > cex_task
-    .data : {} > cex_task
-    .sdata : {} > cex_task
-    .bss : {} > cex_task
-    .sbss : {} > cex_task
-    .cexe_code : {} > cex_task
-    .cexe_data : {} > cex_task
+    .text : {
+        KEEP(*tsk?_lib.o(.text .text.*))
+        *(.text)
+        *(.text.*)
+        . = ALIGN(4);
+    } > cex_task
+
+    .rodata : {
+        *(.rodata)
+        *(.rodata.*)
+        . = ALIGN(4);
+    } > cex_task
+
+    .data : {
+        *(.data)
+        *(.data.*)
+        . = ALIGN(4);
+    } > cex_task
+
+    .sdata : {
+        *(.sdata)
+        *(.sdata.*)
+        . = ALIGN(4);
+    } > cex_task
+
+    .bss : {
+        *(.bss)
+        *(.bss.*)
+        . = ALIGN(4);
+    } > cex_task
+
+    .sbss : {
+        *(.sbss)
+        *(.sbss.*)
+        . = ALIGN(4);
+    } > cex_task
+
+    .cexe_code : { KEEP(*(.cexe_code)) } > cex_task
+    .cexe_data : { KEEP(*(.cexe_data)) } > cex_task
     .cex_end : {
         _cex_end = .;
     } > cex_task

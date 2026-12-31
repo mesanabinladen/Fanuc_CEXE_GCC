@@ -24,6 +24,24 @@ if exist *.elf         del *.elf         > NUL
 if exist *.mem         del *.mem         > NUL
 if exist *.tmp         del *.tmp         > NUL
 
+set T1_EXTRA=
+for %%f in (task1_src\*.c) do call set T1_EXTRA=%%T1_EXTRA%% task1_src\%%~nf.o
+
+set T2_EXTRA=
+for %%f in (task2_src\*.c) do call set T2_EXTRA=%%T2_EXTRA%% task2_src\%%~nf.o
+
+set T3_EXTRA=
+for %%f in (task3_src\*.c) do call set T3_EXTRA=%%T3_EXTRA%% task3_src\%%~nf.o
+
+set T4_EXTRA=
+for %%f in (task4_src\*.c) do call set T4_EXTRA=%%T4_EXTRA%% task4_src\%%~nf.o
+
+set T5_EXTRA=
+for %%f in (task5_src\*.c) do call set T5_EXTRA=%%T5_EXTRA%% task5_src\%%~nf.o
+
+set T6_EXTRA=
+for %%f in (task6_src\*.c) do call set T6_EXTRA=%%T6_EXTRA%% task6_src\%%~nf.o
+
 REM Compile the source code.
 .\FANUCLIB\Tool\nmake.exe
 

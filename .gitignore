@@ -15,3 +15,8 @@ step*/
 
 #Exclude vs code folder
 .vs_code/
+
+# Exclude the content of taskX_src folders, except .c and .h files (which are already included)
+task*_src/*
+!task*_src/*.c
+!task*_src/*.h
