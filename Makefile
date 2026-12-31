@@ -147,12 +147,12 @@ FLAGS2  = -D DISPLAY -D F22_TYPE5 -D LOCAL_DATA_AREA_STATIC_ONLY
 FLAGS_SRC  = -I. -Itask1_src -Itask2_src -Itask3_src -Itask4_src -Itask5_src -Itask6_src
 
 !IF "$(PMCMEM_D)" == "ON"
-CC = powerpc-eabi-gcc -mcpu=603e -Wall -nostdlib -O2 -I $(FCINC) $(DEST) $(FLAGS1) $(FLAGS_SRC) -c 
+CC = powerpc-eabi-gcc -mcpu=603e -Wall -nostdlib -O2 -ffunction-sections -fdata-sections -I $(FCINC) $(DEST) $(FLAGS1) $(FLAGS_SRC) -c 
 !ELSE
-CC = powerpc-eabi-gcc -mcpu=603e -Wall -nostdlib -O2 -I $(FCINC) $(DEST) $(FLAGS2) $(FLAGS_SRC) -c 
+CC = powerpc-eabi-gcc -mcpu=603e -Wall -nostdlib -O2 -ffunction-sections -fdata-sections -I $(FCINC) $(DEST) $(FLAGS2) $(FLAGS_SRC) -c 
 !ENDIF
 
-LINK = powerpc-eabi-ld -m elf32ppc #--no-gc-sections
+LINK = powerpc-eabi-ld -m elf32ppc --gc-sections
 
 SELEC = $(TOOL)\SELECTXT
 
