@@ -17,6 +17,9 @@ int task1_var2 = 0;
 //const task1_var3 = 0;
 void task_start( void )
 {
+	int use_task1_var2 = task1_var2;
+	use_task1_var2++;
+	
 	int ret, line, col, i, key_code;
 	int crt_table[] = { CRT_POS_REL };
 	struct odbdy all_data;

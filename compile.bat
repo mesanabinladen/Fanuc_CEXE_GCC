@@ -20,6 +20,13 @@ if exist .\step3\*.bn1 del .\step3\*.bn1 > NUL
 if exist .\step3\*.bn2 del .\step3\*.bn2 > NUL
 if exist .\step3\*.crc del .\step3\*.crc > NUL
 if exist *.o           del *.o           > NUL
+if exist .\task1_src\*.o           del .\task1_src\*.o           > NUL
+if exist .\task2_src\*.o           del .\task2_src\*.o           > NUL
+if exist .\task3_src\*.o           del .\task3_src\*.o           > NUL
+if exist .\task4_src\*.o           del .\task4_src\*.o           > NUL
+if exist .\task5_src\*.o           del .\task5_src\*.o           > NUL
+if exist .\task6_src\*.o           del .\task6_src\*.o           > NUL
+
 if exist *.elf         del *.elf         > NUL
 if exist *.mem         del *.mem         > NUL
 if exist *.tmp         del *.tmp         > NUL
