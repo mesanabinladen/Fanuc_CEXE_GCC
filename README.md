@@ -15,7 +15,7 @@ This repository provides an unofficial Windows-based toolchain, enabling you to 
 
 Tested with version 4.9. Remember to add the `bin` folder to your `PATH` using PowerShell:  
 ```powershell
-\(env:PATH = "C:\SysGCC\powerpc-eabi\bin;" + \)env:PATH
+$env:PATH = "C:\SysGCC\powerpc-eabi\bin;" + $env:PATH
 ```
 
 ## Features ##
@@ -35,6 +35,99 @@ Tested with version 4.9. Remember to add the `bin` folder to your `PATH` using P
 * `task6_src/` – Middle-Level task sources (`tsk6main.c` + additional modules)
 * `sramver.c`, `dramver.c`, `VERSION.c` – Optional root-level version/memory descriptor files
 * `FANUCLIB/` – Required FANUC C-Executor headers, libraries, linker templates, and packaging utilities (`MAKE_SYS.AWK`, `MAKE_ADR.AWK`, etc.)
+
+## Build Architecture & Memory Flow ##
+
+Because FANUC C-Executor runs directly from F-ROM (`0x50000000+`) without a standard `crt0` startup routine to zero-out `.bss` RAM at boot, the build system uses `-fno-zero-initialized-in-bss` so that zero-initialized variables (e.g., `int x = 0;`) are placed in `.data`/`.sdata` and explicitly written as `0x00` bytes into the final `.mem` image instead of `0xFF`. Unused functions and variables are stripped via `--gc-sections`.
+
+```text
+================================================================================
+ 1. COMPILATION STAGE (C Source -> Object Files .O)
+    Tool: powerpc-eabi-gcc (-ffunction-sections -fdata-sections
+                            -fno-zero-initialized-in-bss)
+================================================================================
+
+  [ tsk1main.c .. tsk6main.c / VERSION.c ]
+        |
+        +---> Functions (e.g., task_start) ------> .text.task_start
+        |
+        +---> String literals ("page") ----------> .rodata.str1.4
+        |
+        +---> Non-zero variables (int a = 1;) ---> .sdata.a  (or .data.a)
+        |
+        +---> Zero-init variables (int b = 0;) --> .sdata.b  (or .data.b)
+        |     (-fno-zero-initialized-in-bss prevents placement in .sbss/.bss)
+        |
+        +---> Uninitialized variables (int c;) --> COMMON / .sbss.c
+        |     (no bytes written to ROM; will read as 0xFFFFFFFF if not initialized)
+        |
+        v
+  [ tsk1main.o .. tsk6main.o, VERSION.o, ... ]
+
+
+================================================================================
+ 2. STEP 1: SIZE CALCULATION (Preliminary Link)
+    Tool: SELECTXT + SED + powerpc-eabi-ld (--gc-sections) + GAWK
+================================================================================
+
+  [ STEP1_adr.LNK ] + [ .O files + FANUCLIB objects ]
+        |
+        +---> Linker (--gc-sections) strips unused functions and variables
+        |     (listed under "Discarded input sections" in .MAP files)
+        |
+        +---> Generates temporary executables (STEP1_1.ELF .. STEP1_6.ELF)
+        |     and preliminary memory maps (STEP1_1.MAP .. STEP1_6.MAP)
+        |
+        +---> CHK_LEN1.AWK + CHK_LEN2.AWK parse sizes and compute exact
+              F-ROM offsets for every active task (TASK1_TOP, etc.)
+        |
+        v
+  [ TASKALEN.DAT ] (address & length substitution script)
+
+
+================================================================================
+ 3. STEP 2: FINAL LINKING & ADDRESS RELOCATION
+    Tool: SELECTXT + SED + powerpc-eabi-ld (--gc-sections)
+================================================================================
+
+  [ STEP2_adr.LNK ] + [ TASKALEN.DAT ] ---> [ TASK1.LNK .. TASK6.LNK ]
+                                                   |
+  [ .O files + FANUCLIB objects ] -----------------+
+        |
+        v
+  powerpc-eabi-ld relocates all sections to physical F-ROM addresses (0x50000000+):
+   - 0x50000000 : .romheada1 (FANUC system header)
+   - 0x5000014C : .ver_data  (VERSION.c)
+   - 0x50000160 : .romhead1..6 (task_start entry vectors)
+   - 0x50000224 : .text, .rodata, .data, .sdata, .bss, .sbss (Task 1..6)
+   - 0x50001384 : .cexe_env, .jmp_table (FOCAS & FANUC system calls)
+        |
+        +---> Generates [ TASK1.ELF .. TASK6.ELF ]
+        +---> Generates [ map\task1.map .. map\task6.map ]
+              (exact symbol addresses and section layout)
+
+
+================================================================================
+ 4. STEP 3: MEMORY CHECK & BINARY PACKAGING
+    Tool: SIZE_CHK.BAT + objcopy + binmerge + SET_MULT + CRC_CEXE
+================================================================================
+
+  [ TASKALEN.DAT ] ---> SIZE_CHK.BAT (verifies total size <= FROMSIZE)
+        |
+        v
+  powerpc-eabi-objcopy -O binary --gap-fill=0xFF:
+   - Extracts raw binary images (.bn1) from TASK1.ELF .. TASK6.ELF
+   - .text, .rodata, .data, .sdata ---> written with exact bytes (e.g., 0x00)
+   - .bss, .sbss (empty/alloc) ------> filled with 0xFF (--gap-fill=0xFF)
+   - Unused F-ROM up to FROMSIZE ----> padded with 0xFF (--pad-to)
+        |
+        v
+  binmerge + rom_head.bin + SET_MULT + CRC_CEXE:
+   - Prepends 0x300-byte header, merges tasks at offsets, sets APL_ID & CRC
+        |
+        v
+  [ CEXEC.MEM ]  <--- Ready to load into FANUC CNC F-ROM
+```
 
 ## Usage ##
 
